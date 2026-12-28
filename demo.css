@@ -11,4 +11,6 @@ dialog.modal { top: var(--demo-h) !important; }
 @media (max-width: 760px) {
 	.demo-bar span { display: none; }
 	.demo-bar { font-size: 13px; }
+	.demo-bar button { font-size: 0; padding: 2px 9px; }
+	.demo-bar button::after { content: "↺"; font-size: 16px; }
 }
