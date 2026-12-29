@@ -89,7 +89,7 @@ async function run(path, search, init) {
 	if (typeof body === "string") try { body = JSON.stringify(clean(path, JSON.parse(body))); } catch { /* розбереться воркер */ }
 	const request = new Request(new URL(path + search, ROOT), { method, body: method === "GET" ? undefined : body, headers: { "content-type": "application/json" } });
 	const res = path.startsWith("/api/public/")
-		? await site.fetch(request, { CRM_ORDERS: new Orders(ctx, env) })
+		? await site.fetch(request, { CRM_ORDERS: new Orders(ctx, env) }, ctx)
 		: await crm.fetch(request, env, ctx);
 	while (jobs.length) await jobs.shift();
 	if (count() !== changes) await save();
