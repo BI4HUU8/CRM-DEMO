@@ -65,6 +65,17 @@ test("листування й посилка", async () => {
 	assert.ok((await ok("shipments")).some((s) => s.number === "00000000009999"));
 });
 
+test("додатковий розділ «Послуги» вмикається й рахує оплати", async () => {
+	assert.equal((await ok("shell")).settings.services, undefined);
+	assert.ok(file("ui/services.js").toString().includes("svc = (() =>"));
+	await ok("settings", "PUT", { services: "1" });
+	const { id, next_pay } = await ok("services", "POST", { name: "Тест", state: "active", price_minor: 10000, period_months: 1 });
+	assert.ok((await ok(`services/${id}/pay`, "POST", { amount_minor: 10000, next_was: next_pay })).service.next_pay > next_pay);
+	assert.equal((await ok("services")).find((s) => s.id === id).debt_minor, 0);
+	await ok("services/" + id, "DELETE");
+	assert.deepEqual(await ok("services"), []);
+});
+
 test("токени й особисті дані не зберігаються", async () => {
 	await ok("settings", "PUT", { tg_token: "123456:SECRET" });
 	const { body } = await call("public/order", "POST", {

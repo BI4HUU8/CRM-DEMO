@@ -1,6 +1,6 @@
 /*
  * Збирає демо з робочого проєкту:   npm install && npm run build
- *   index.html, ui/reports.js — інтерфейс ../crm; engine.js — код ../crm і ../crm-public разом із src/; тестові товари — з ../admin-test.
+ *   index.html, ui/ — інтерфейс ../crm; engine.js — код ../crm і ../crm-public разом із src/; тестові товари — з ../admin-test.
  * Робочих файлів не чіпає: звідти лише читає.
  */
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -19,7 +19,7 @@ const swap = {
 		b.onResolve({ filter: /^cloudflare:workers$/ }, () => ({ path: src("cloudflare.js") }));
 		b.onResolve({ filter: /^\.\/access\.js$/ }, () => ({ path: src("access.js") }));
 		// Сторінки двигун не віддає, а Нова Пошта за токеном і в робочій CRM вимкнена
-		b.onResolve({ filter: /^\.\/(index\.html|reports\.ui\.js|novaposhta-later(\.ui)?\.js)$/ }, (a) => ({ path: a.path, namespace: "none" }));
+		b.onResolve({ filter: /^\.\/(index\.html|reports\.ui\.js|services\.ui\.js|novaposhta-later(\.ui)?\.js)$/ }, (a) => ({ path: a.path, namespace: "none" }));
 		b.onLoad({ filter: /.*/, namespace: "none" }, () => ({ contents: 'export default "";' }));
 	},
 };
@@ -44,8 +44,10 @@ put("<title>CRM</title>", `<title>CRM · демо</title>
 put("</head>", '<link rel="stylesheet" href="demo.css">\n</head>');
 put('href="/admin/"', 'href="../admin-test/"');
 put('"/ui/reports.js"', '"ui/reports.js"');
+put('"/ui/services.js"', '"ui/services.js"');
 writeFileSync(join(OUT, "index.html"), page);
 mkdirSync(join(OUT, "ui"), { recursive: true });
 copyFileSync(join(CRM, "reports.ui.js"), join(OUT, "ui/reports.js"));
+copyFileSync(join(CRM, "services.ui.js"), join(OUT, "ui/services.js"));
 writeFileSync(join(OUT, ".nojekyll"), "");
 console.log(`Готово: engine.js — ${Math.round(text.length / 1024)} КБ, товарів — ${crm.products.length}`);
